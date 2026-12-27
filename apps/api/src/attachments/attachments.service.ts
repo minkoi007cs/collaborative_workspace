@@ -92,7 +92,7 @@ export class AttachmentsService {
     const id = randomUUID();
     const storagePath = `${workspaceId}/${taskId}/${id}`;
     const attachment = await this.prisma.$transaction(async (tx) => {
-      await tx.$queryRaw`SELECT id FROM tasks WHERE id = ${taskId}::uuid FOR UPDATE`;
+      await tx.$queryRaw`SELECT id FROM cw_tasks WHERE id = ${taskId}::uuid FOR UPDATE`;
       const reservedCount = await tx.attachment.count({ where: { taskId } });
       if (reservedCount >= 20)
         throw new BadRequestException('Task has reached the attachment limit');

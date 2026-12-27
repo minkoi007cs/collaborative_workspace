@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { ApiError, apiRequest } from '@/lib/api/server';
 import type { Notification, NotificationPage } from '@/lib/api/types';
+import { pageCount } from '@/lib/page-count';
 import { verifiedAccessToken } from '@/lib/supabase/access-token';
 import {
   markAllNotificationsRead,
@@ -17,7 +18,7 @@ export default async function NotificationsPage({
 }) {
   if (!(await verifiedAccessToken())) redirect('/login');
   const params = await searchParams;
-  const pageCount = Math.min(Math.max(Number(params.pages) || 1, 1), 10);
+  const requestedPages = pageCount(params.pages);
   const items: Notification[] = [];
   let nextCursor: string | null = null;
   let unreadCount = 0;
@@ -27,7 +28,7 @@ export default async function NotificationsPage({
     items.push(...first.items);
     nextCursor = first.nextCursor;
     unreadCount = first.unreadCount;
-    for (let page = 1; page < pageCount && nextCursor; page++) {
+    for (let page = 1; page < requestedPages && nextCursor; page++) {
       const next: NotificationPage = await apiRequest<NotificationPage>(
         `/notifications?cursor=${nextCursor}`,
       );
@@ -130,10 +131,10 @@ export default async function NotificationsPage({
           ))}
         </ol>
       )}
-      {nextCursor && pageCount < 10 && (
+      {nextCursor && requestedPages < 10 && (
         <Link
           className="text-button"
-          href={`/app/notifications?pages=${pageCount + 1}`}
+          href={`/app/notifications?pages=${requestedPages + 1}`}
         >
           Show more notifications
         </Link>

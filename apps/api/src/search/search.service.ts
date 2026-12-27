@@ -55,7 +55,7 @@ export class SearchService {
       filters.push(Prisma.sql`t.priority::text = ${input.priority}`);
     if (input.assigneeId)
       filters.push(
-        Prisma.sql`EXISTS (SELECT 1 FROM task_assignees ta WHERE ta.task_id = t.id AND ta.user_id = ${input.assigneeId}::uuid)`,
+        Prisma.sql`EXISTS (SELECT 1 FROM cw_task_assignees ta WHERE ta.task_id = t.id AND ta.user_id = ${input.assigneeId}::uuid)`,
       );
     const offset = (input.page - 1) * 20;
     const rows = await this.prisma.$queryRaw<SearchRow[]>(Prisma.sql`
@@ -67,10 +67,10 @@ export class SearchService {
           to_tsvector('simple', coalesce(t.title, '') || ' ' || coalesce(t.description, '')),
           plainto_tsquery('simple', ${input.q})
         ) AS rank
-      FROM tasks t
-      JOIN boards b ON b.id = t.board_id
-      JOIN projects p ON p.id = b.project_id
-      JOIN workspaces w ON w.id = p.workspace_id
+      FROM cw_tasks t
+      JOIN cw_boards b ON b.id = t.board_id
+      JOIN cw_projects p ON p.id = b.project_id
+      JOIN cw_workspaces w ON w.id = p.workspace_id
       WHERE ${Prisma.join(filters, ' AND ')}
       ORDER BY rank DESC, t.id ASC
       LIMIT 21 OFFSET ${offset}

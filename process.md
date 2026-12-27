@@ -3,11 +3,11 @@
 ## Current Status
 
 Current Phase: Phase 14 hardening and product audit following Phase 16 delivery
-Current Milestone: Realtime room authorization, public UX, and dependency security verified locally and in GitHub CI
+Current Milestone: Interactive board preview and responsive layout verified locally
 Current Branch: main
-Current Focus: Configure and validate Supabase Auth and private Storage, then prepare deployment operations
-Last Completed Feature: Audit fixes for realtime rooms, typing permission, invitation continuation, upload quota, landing UX, and transitive advisories passed GitHub CI
-Current Known Issues: No Supabase project credentials; live email/Google sign-in, authenticated UI, and real-bucket upload untested; invitation email delivery absent; pending upload/orphan cleanup; search covers task text only; inbox requires refresh; due scans can lag 15 minutes; activity writes can leave gaps on postcommit failure; socket publication has no durable replay; archive restore absent
+Current Focus: Validate hosted Supabase Auth and private Storage, then prepare API deployment
+Last Completed Feature: Interactive public board, mobile board controls, and bounded pagination
+Current Known Issues: No Supabase project credentials; live email/Google sign-in, hosted authentication and real-bucket upload untested; invitation email delivery absent; pending upload/orphan cleanup; search covers task text only; inbox requires refresh; due scans can lag 15 minutes; activity writes can leave gaps on postcommit failure; socket publication has no durable replay; archive restore absent
 Next Recommended Task: Supply project Supabase configuration and private bucket for live end-to-end QA; address upload reconciliation; plan deployment operations
 
 ---
@@ -1872,3 +1872,49 @@ The audit commit is on `main` and passed local and hosted automated checks. End-
 ### Next Recommended Task
 
 Configure Supabase Auth and private Storage, perform two-user browser QA, then address upload reconciliation and deployment operations.
+
+## [2026-12-27] Change ID: PROC-023
+
+Author: Codex
+Branch: main
+Planned Commit Message: `fix(web): improve board preview, mobile navigation and pagination`
+
+### Summary
+
+The public preview now supports moving a sample task and undoing each move in local state. When Supabase is unconfigured, the landing page directs visitors to the demo. Board and notification pages share integer pagination validation. Mobile board columns snap into view and movement controls have larger hit areas.
+
+### Files / Modules Affected
+
+`apps/web/src/app/page.tsx`, `board-preview.tsx`, `globals.css`, board and notification pages, `src/lib/page-count.ts`, and `test/page-count.unit.test.ts`.
+
+### Tests Run
+
+- `pnpm check` passed with eight tests, including the pagination regression.
+- `pnpm build` passed for the API and web app.
+- Six API integration tests passed against isolated PostgreSQL and Redis instances.
+- Chromium verified the production landing page, moving to Done and undoing both steps at 320, 390 and 1280 px.
+
+### Known Problems
+
+Signed-in browser flows and live Supabase storage still need verification. The demo uses sample data and resets on reload. No changes to schema, API, permissions or architecture.
+
+### Next Recommended Task
+
+Validate the two-user workflow with a configured Supabase project and private bucket.
+
+## [2026-12-27] Change ID: PROC-024
+
+Author: Codex
+Planned Commit Message: `fix(api): align table names and verify signed-in workspace flows`
+
+### Summary
+
+The deployed Prisma schema maps 17 tables to cw_ names, while the original migrations created unprefixed tables. A transactional rename preserves existing rows, constraints and indexes. Search and attachment locking now use the mapped names. The web icon has an accessible title.
+
+### Verification
+
+Applied the migration to an existing local schema and a fresh PostgreSQL database. Prisma schema diff was empty. All six integration tests passed against PostgreSQL and Redis. Chromium at 390 px verified local sign-in with a test identity provider, workspace, project, board and task creation, movement, task details, search and notifications. Hosted Supabase and file uploads remain unverified.
+
+### Deployment
+
+Back up the database and apply the migration before starting the new API. For rollback, stop the API and reverse the renames in one transaction before restoring the previous compatible client. The Vercel web deployment is separate from the API and Redis.

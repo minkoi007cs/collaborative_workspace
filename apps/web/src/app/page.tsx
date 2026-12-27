@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { supabaseConfig } from '@/lib/supabase/config';
+import { BoardPreview } from './board-preview';
 
 const features = [
   {
@@ -41,13 +42,13 @@ export default function Home() {
           <nav className="site-nav" aria-label="Main navigation">
             <a href="#features">Features</a>
             <a href="#how-it-works">How it works</a>
-            <Link href="/login">Sign in</Link>
+            {accountAccess && <Link href="/login">Sign in</Link>}
           </nav>
           <Link
             className="site-nav-cta"
-            href={accountAccess ? '/signup' : '#features'}
+            href={accountAccess ? '/signup' : '#demo'}
           >
-            {accountAccess ? 'Get started' : 'Explore SyncSpace'}{' '}
+            {accountAccess ? 'Get started' : 'Try demo'}{' '}
             <span aria-hidden="true">↗</span>
           </Link>
         </div>
@@ -56,25 +57,19 @@ export default function Home() {
         <section className="site-hero" aria-labelledby="site-title">
           <div className="site-container site-hero-grid">
             <div className="site-hero-copy">
-              <span className="site-kicker">
-                <span className="site-kicker-dot" /> Made for work in motion
-              </span>
               <h1 id="site-title">
-                Move work forward, <em>together.</em>
+                Plan projects on <em>shared boards.</em>
               </h1>
               <p>
-                Plan in shared boards, discuss the details, and see your team’s
-                progress as it happens. One clear place for the work you do
-                together.
+                Assign tasks, share files and see updates as your team moves
+                work across the board.
               </p>
               <div className="site-hero-actions">
                 <Link
                   className="site-primary"
-                  href={accountAccess ? '/signup' : '#features'}
+                  href={accountAccess ? '/signup' : '#demo'}
                 >
-                  {accountAccess
-                    ? 'Start a workspace'
-                    : 'See what SyncSpace does'}{' '}
+                  {accountAccess ? 'Start a workspace' : 'Try the board'}{' '}
                   <span aria-hidden="true">→</span>
                 </Link>
                 <a className="site-secondary" href="#how-it-works">
@@ -83,92 +78,12 @@ export default function Home() {
               </div>
               {!accountAccess && (
                 <p className="site-access-note" role="status">
-                  Account access is temporarily unavailable. You can explore the
-                  product below.
+                  Try the sample board without an account. Sign-in is
+                  unavailable on this instance.
                 </p>
               )}
-              <div className="site-hero-proof">
-                <span>Live collaboration</span>
-                <span>Clear permissions</span>
-                <span>Everything in context</span>
-              </div>
             </div>
-            <div className="site-preview-wrap" aria-hidden="true">
-              <div className="site-preview-orbit site-preview-orbit-one" />
-              <div className="site-preview-orbit site-preview-orbit-two" />
-              <div className="site-preview">
-                <div className="site-preview-top">
-                  <div className="site-preview-logo">S</div>
-                  <div className="site-preview-crumb">
-                    Acme Studio <span>/</span> Product launch
-                  </div>
-                  <div className="site-preview-avatars">
-                    <i>AL</i>
-                    <i>MK</i>
-                    <i>JD</i>
-                  </div>
-                </div>
-                <div className="site-preview-heading">
-                  <div>
-                    <small>PRODUCT LAUNCH</small>
-                    <strong>Launch board</strong>
-                  </div>
-                  <span>● 3 online</span>
-                </div>
-                <div className="site-preview-board">
-                  <div className="site-preview-column">
-                    <div className="site-preview-column-heading">
-                      <b>To do</b>
-                      <span>2</span>
-                    </div>
-                    <div className="site-preview-task">
-                      <small>DESIGN</small>
-                      <strong>Review onboarding flow</strong>
-                      <span>◷ Due Friday</span>
-                    </div>
-                    <div className="site-preview-task">
-                      <small>PRODUCT</small>
-                      <strong>Write release notes</strong>
-                      <span>◎ 2 teammates</span>
-                    </div>
-                  </div>
-                  <div className="site-preview-column">
-                    <div className="site-preview-column-heading">
-                      <b>In progress</b>
-                      <span>2</span>
-                    </div>
-                    <div className="site-preview-task site-preview-task-active">
-                      <small>ENGINEERING</small>
-                      <strong>Polish workspace settings</strong>
-                      <span>◎ 3 teammates</span>
-                    </div>
-                    <div className="site-preview-task">
-                      <small>CONTENT</small>
-                      <strong>Prepare help center</strong>
-                      <span>◷ Due Monday</span>
-                    </div>
-                  </div>
-                  <div className="site-preview-column">
-                    <div className="site-preview-column-heading">
-                      <b>Done</b>
-                      <span>1</span>
-                    </div>
-                    <div className="site-preview-task">
-                      <small>FOUNDATION</small>
-                      <strong>Set up project board</strong>
-                      <span>✓ Completed</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div className="site-preview-toast">
-                <span>✓</span>
-                <div>
-                  <strong>Everyone is up to date</strong>
-                  <small>Changes appear across your team</small>
-                </div>
-              </div>
-            </div>
+            <BoardPreview />
           </div>
         </section>
         <section
@@ -254,9 +169,9 @@ export default function Home() {
           </div>
           <Link
             className="site-primary"
-            href={accountAccess ? '/signup' : '/login'}
+            href={accountAccess ? '/signup' : '#demo'}
           >
-            {accountAccess ? 'Create your workspace' : 'View account access'}{' '}
+            {accountAccess ? 'Create your workspace' : 'Try the board'}{' '}
             <span aria-hidden="true">→</span>
           </Link>
         </section>

@@ -9,6 +9,7 @@ import type {
   Task,
   TaskPage,
 } from '@/lib/api/types';
+import { pageCount } from '@/lib/page-count';
 import {
   addColumn,
   moveColumn,
@@ -66,7 +67,7 @@ export default async function BoardPage({
       </main>
     );
   }
-  const requestedPages = Math.min(Math.max(Number(notices.pages) || 1, 1), 10);
+  const requestedPages = pageCount(notices.pages);
   const tasks: Task[] = [...taskPage.items];
   let nextCursor = taskPage.nextCursor;
   for (let page = 1; page < requestedPages && nextCursor; page++) {
@@ -81,6 +82,7 @@ export default async function BoardPage({
         <main className="main">
           <h1>Board unavailable</h1>
           <p>Could not load the rest of this board. Try again.</p>
+          <Link href={`/app/boards/${boardId}`}>Return to the first page</Link>
         </main>
       );
     }
@@ -296,7 +298,7 @@ export default async function BoardPage({
                 Load more tasks
               </Link>
             ) : (
-              'This board has more tasks; narrow it down in a later search milestone.'
+              'More tasks are available. Search this workspace to find a specific task.'
             )}
           </p>
         )}
